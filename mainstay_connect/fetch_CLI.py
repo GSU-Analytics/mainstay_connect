@@ -58,8 +58,10 @@ def fetch_cli(endpoint: str, output_name: str, parameter: list, interactive: boo
 
     ## Allow for users to specify their inputs directly
     if interactive:
-        assert endpoint.lower() in INTERACTIVE_ENDPOINTS, f"Your endpoint must be one of {INTERACTIVE_ENDPOINTS.keys()}"
-        interactive_params = get_interactive_params(endpoint.lower())
+        endpoint_key = endpoint.rstrip('/').lower()
+        if endpoint_key not in INTERACTIVE_ENDPOINTS:
+            raise click.BadParameter(f"Choose from {', '.join(INTERACTIVE_ENDPOINTS)}", param_hint='--endpoint')
+        interactive_params = get_interactive_params(endpoint_key)
         kwargs.update(interactive_params)
 
     ## Build the pagination function
